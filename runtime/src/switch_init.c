@@ -7,6 +7,7 @@
 u32 __nx_applet_main_thread_stack_size = 8 * 1024 * 1024;
 
 void userAppInit(void) {
+#ifndef __SWITCH2__
     if (appletGetAppletType() != AppletType_Application && appletGetAppletType() != AppletType_SystemApplication) {
         consoleInit(NULL);
         printf("PokeRogue Native Test needs full application memory.\n\n");
@@ -22,6 +23,7 @@ void userAppInit(void) {
         consoleExit(NULL);
         exit(0);
     }
+#endif
     Result rc = romfsInit();
     if (R_FAILED(rc)) fatalThrow(rc);
     // The offline game itself needs no network, but curl must have a valid

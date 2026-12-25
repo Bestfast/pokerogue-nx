@@ -53,6 +53,10 @@ int _newlib_heap_size_user = 256 * 1024 * 1024;
 #else
 #define DEFAULT_CONTROL NULL // player builds: no control channel (it reads a file every frame)
 #endif
+#elif defined(__SWITCH2__)
+#define DEFAULT_JS_DIR "romfs:/js"
+#define DEFAULT_DATA_DIR "sdmc:/switch/pokerogue-nx2"
+#define DEFAULT_CONTROL NULL
 #elif defined(__SWITCH__)
 #define DEFAULT_JS_DIR "romfs:/js"
 #define DEFAULT_DATA_DIR "sdmc:/switch/pokerogue-nx"
@@ -1183,7 +1187,7 @@ static void relaunch_mode(char *out, size_t n) {
     remove(path);
 }
 
-int main(int argc, char **argv) {
+static int pkr_main(int argc, char **argv) {
     t_main_start = host_now_ms();
     phase_t0 = t_main_start;
     // The data dir may come from the command line; the config file lives inside it.
@@ -1458,7 +1462,7 @@ int main(int argc, char **argv) {
         if (g_relaunch) relaunch(ctx, argc, argv);
         if (g_cfg.exit_after_frames && frame_no >= g_cfg.exit_after_frames) quit = true;
 
-#ifndef __vita__
+#if !defined(__vita__) && !defined(__SWITCH2__)
         // Pace to 60 Hz (Xvfb has no vsync; on the Vita, vglSwapBuffers waits for vblank).
         set_phase("idle (frame pacing)");
         next += g_cfg.fps30 ? 1000.0 / 30.0 : 1000.0 / 60.0;
@@ -1481,3 +1485,31 @@ int main(int argc, char **argv) {
     if (log_fp) fclose(log_fp);
     return 0;
 }
+
+#ifdef __SWITCH2__
+// libounce's initial thread has a small stack; QuickJS parsing the minified game modules needs more.
+static int big_stack_argc;
+static char **big_stack_argv;
+static int big_stack_ret;
+static void *big_stack_main(void *arg) {
+    (void)arg;
+    big_stack_ret = pkr_main(big_stack_argc, big_stack_argv);
+    return NULL;
+}
+int main(int argc, char **argv) {
+    big_stack_argc = argc;
+    big_stack_argv = argv;
+    pthread_attr_t attr;
+    pthread_t th;
+    bool started = pthread_attr_init(&attr) == 0 && pthread_attr_setstacksize(&attr, 8 * 1024 * 1024) == 0 &&
+                   pthread_create(&th, &attr, big_stack_main, NULL) == 0;
+    pthread_attr_destroy(&attr);
+    if (started) {
+        pthread_join(th, NULL);
+        return big_stack_ret;
+    }
+    return pkr_main(argc, argv);
+}
+#else
+int main(int argc, char **argv) { return pkr_main(argc, argv); }
+#endif
