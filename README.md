@@ -39,6 +39,10 @@ Offline checks for an update and offers it in the selector. Downloads can resume
 - [Debug source mapping and rebuild](debug/README.md)
 - [Android signing identity and migration](docs/android-signing.md)
 
+## Switch 2
+
+A Switch 2 target (libounce + OunceVK EGL/GLES, libnx pad/touch, audout) builds the same runtime to `runtime/build-switch2/pokerogue-nx2.nro`. See [docs/nx-build.md](docs/nx-build.md#switch-2). Switch 2 hardware testing is still pending.
+
 ## Architecture
 
 Native C host using libnx and SDL2 on Switch, with QuickJS-ng executing the upstream JavaScript/Phaser game. EGL/OpenGL ES through Mesa/nouveau uses the Switch GPU. Android uses SDL2 and the device's OpenGL ES driver. No nx.js or WebView is used. This client is separate from the full C++ gameplay rewrite experiment.

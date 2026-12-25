@@ -26,6 +26,28 @@ Copy the resulting **switch folder** to the SD root. No unzip step. Launch `swit
 
 The new app directory is distinct from the old `pokerogue-native-test` installation. Do not move old offline saves into its online profile. Manual migration into Offline can be tested through normal save import after backing up the old installation.
 
+## Switch 2
+
+The Switch 2 build uses the libounce devkit in place of SDL2 and switch-mesa: EGL/GLES2 through Mesa over OunceVK, libnx pad/touch input and audout audio. The game runtime, QuickJS and web shims are shared with the Switch 1 build.
+
+Requirements: devkitPro with the Switch 2 devkit (devkitA64, libnx, switch-tools, switch-cmake, switch-curl, switch-mbedtls, switch-zlib, libounce and the Switch 2 portlibs: OunceVK, EGL, GLESv2, glapi, drm_nouveau).
+
+```sh
+cd runtime
+bash scripts/fetch_deps.sh
+bash scripts/build_switch2.sh
+```
+
+Output: `runtime/build-switch2/pokerogue-nx2.nro`. Stage with:
+
+```sh
+python3 scripts/stage_switch2.py --output outputs/PokeRogue-0.3.0-beta.4-Switch2
+```
+
+Copy the resulting `switch` folder to the SD root and launch `switch/pokerogue-nx2/pokerogue-nx2.nro` from hbmenu in full application mode (hold R while launching a Switch 2 game) on kaiHEN. Applet mode is not supported. Saves, caches and `game.zip` stay under `switch/pokerogue-nx2/`.
+
+No Switch 2 hardware test has been recorded yet: the build links against libounce and the Switch 2 portlibs, but login, rendering, audio and performance still need a console run.
+
 ## Android
 
 Windows host; ARM64, Android API 26+, SDK platform 35, build-tools 36.0.0, NDK 29.0.14206865 and JDK 21. Set `ANDROID_HOME` and `JAVA_HOME`. Fetch shared dependencies as above, then:
